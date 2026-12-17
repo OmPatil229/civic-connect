@@ -1,0 +1,52 @@
+async page=>{
+ const log=[],errors=[]
+ page.on('pageerror',e=>errors.push(String(e)))
+ const b=(name)=>page.getByRole('button',{name,exact:true}).first()
+ const tap=async name=>b(name).click({timeout:2300})
+ const shot=async name=>{await page.waitForTimeout(365);await page.screenshot({path:'output/playwright/'+name+'.png'})}
+ const check=async (loc,name)=>{await loc.first().waitFor({state:'visible',timeout:2600});log.push(name)}
+ const nav=async name=>page.getByRole('navigation').getByRole('button',{name,exact:true}).click({timeout:2500})
+ page.setDefaultTimeout(2500)
+ try{
+ await page.setViewportSize({width:393,height:852})
+ await page.reload()
+ await tap('Potholes');await check(page.getByRole('heading',{name:'Nearby issues 2',exact:true}),'Category')
+ await tap('All issues')
+ await tap('Filter and sort');await shot('filters');await page.getByText('500 m',{exact:true}).first().click();await tap('Show issues')
+ await check(page.getByRole('heading',{name:'Nearby issues 4',exact:true}),'500m')
+ await tap('Filter and sort');await tap('Reset')
+ await page.getByRole('textbox').fill('Kalapi');await shot('search')
+ await tap('Kavi Kalapi Garden');await shot('place')
+ await nav('Explore');await tap('Map layers');await tap('Night');await tap('Done');await shot('night')
+ await tap('Map layers');await tap('Standard');await tap('Done')
+ await nav('Report');await shot('pin')
+ await page.mouse.click(118,264);await page.waitForTimeout(390)
+ await tap('Confirm location');await shot('editor')
+ await page.getByText('Water leak',{exact:true}).last().click()
+ await page.getByPlaceholder('What needs attention?').fill('Water leak by the park')
+ await tap('Submit report')
+ await check(page.getByRole('heading',{name:'Water leak by the park'}),'Report')
+ await nav('Alerts');await shot('alerts');await check(page.getByText('New report · Water leak by the park',{exact:true}),'Alert')
+ await tap('Mark all read');await nav('Saved');await tap('Add place')
+ await page.getByPlaceholder('Home, work or school').fill('Library');await tap('Save location');await check(page.getByText('Library',{exact:true}),'Saved places');await shot('saved')
+ await nav('Profile');await shot('profile');await tap('Officer demo');await tap('Update case')
+ await page.locator('[name=phase]').selectOption('2')
+ await page.getByPlaceholder('What changed at this location?').fill('Pipe replaced')
+ await tap('Save update')
+ await nav('Saved');await page.locator('.rowbody').first().click()
+ await check(page.getByText('Pipe replaced',{exact:true}),'Officer status')
+ await page.reload();await nav('Profile');await tap('My reports')
+ await check(page.getByText('Water leak by the park',{exact:true}),'Persisted')
+ await nav('Profile');await tap('Sign out');await tap('Create an account');await shot('register')
+ const email='case'+Date.now()+'@example.com'
+ await page.locator('[name=fullname]').fill('Demo Person')
+ await page.locator('[name=email]').fill(email)
+ await page.locator('[name=password]').fill('localtest')
+ await page.locator('[name=aadhaar]').fill('999999999999')
+ await tap('Create account');await nav('Profile');await check(page.getByText('Demo Person'),'Register')
+ await tap('Sign out');await page.locator('[name=email]').fill(email);await page.locator('[name=password]').fill('localtest');await tap('Sign in')
+ await nav('Profile');await check(page.getByText('Demo Person'),'Login');await tap('Sign out');await tap('Explore demo')
+ await nav('Explore')
+ }catch(e){errors.push(String(e));await shot('failure')}
+ return {log,errors}
+}

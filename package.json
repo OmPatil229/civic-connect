@@ -1,0 +1,15 @@
+{
+  "name": "civic-connect",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@mapbox/vector-tile": "^3.0.0",
+    "@playwright/cli": "^0.1.26",
+    "lucide-static": "^1.94.0",
+    "pbf": "^5.2.1",
+    "sharp": "^0.35.6"
+  }
+}
